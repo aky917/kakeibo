@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <!--
-  kakeibo v4.0.4（更新 2026-12-24）
+  kakeibo v4.0.5（更新 2026-12-24）
   ■ 版数はこの冒頭と下の APP_VERSION で一元管理（build.py の V を変える。sw.js のキャッシュ名も同じ版に揃う）
   ■ 納品要件：HTMLファイル名は「kakeibo.html」。kakeibo.html と PWA用ファイル一式
-    （manifest.webmanifest・sw.js・icons/）を、版数付きZIP（kakeibo-v4.0.4.zip）で渡す
+    （manifest.webmanifest・sw.js・icons/）を、版数付きZIP（kakeibo-v4.0.5.zip）で渡す
   ■ 想定環境：iPhone Safari（ホーム画面に追加して利用）
   ■ ソースは dev/src を build.py で1本に結合（上書きの重ね貼りはしない）
 -->
 <html lang="ja"><head><meta charset="utf-8">
-<script>const APP_VERSION='4.0.4',APP_UPDATED='2026-12-24';</script>
+<script>const APP_VERSION='4.0.5',APP_UPDATED='2026-12-24';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F4EF">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -514,6 +514,7 @@ function renderSet(){const fid=ST.settings.faceId,hasFace=!!localStorage.getItem
  ${fid!=='off'?`<div class="chips" style="margin-bottom:8px">${[['amount','金額を表示するとき'],['idle','30分あけて開いたとき'],['always','毎回']].map(([k,l])=>`<button type="button" class="${fid===k?'on':''}" data-a="faceMode" data-x="${k}">${l}</button>`).join('')}</div>`:''}
  <div class="tg"><div><b>金額を隠す</b><small>右上の目のボタンでも切り替えられます</small></div><button type="button" class="sw${V.hidden?' on':''}" data-a="toggleHide" aria-label="金額を隠す"></button></div>
  <div class="tg"><div><b>ダークモード</b><small>基本はライトモード</small></div><button type="button" class="sw${ST.settings.theme==='dark'?' on':''}" data-a="themeToggle" aria-label="ダークモード"></button></div>
+ <div class="tg"><div><b>テンキーの並び</b><small>かんたん入力のキー。＋−×÷はどちらでも使えます</small></div><div class="seg" style="flex:0 0 auto;margin:0">${[['calc','7 8 9 上'],['phone','1 2 3 上']].map(([k,l])=>`<button type="button" class="${(ST.settings.keyLayout||'calc')===k?'on':''}" data-a="keyLayout" data-x="${k}">${l}</button>`).join('')}</div></div>
  <div class="tg"><div><b>パスワードを変更</b><small>サーバーのパスワードも変わります</small></div><button type="button" class="go" data-a="pwChange">変更</button></div></div>
  <div class="card"><div class="kick">ショートカット入力</div><p class="mini">iPhoneのショートカット（背面タップなど）から、アプリを開かずに記録できます。次にアプリを開いたときに取り込みます。</p><button type="button" class="btn soft" data-a="shortcutHelp">作り方を見る</button></div>
  <div class="card"><div class="kick">同期とデータ</div><p class="mini">${IS_TEST?'テスト環境のため同期しません':'最後の同期：'+(SYNC.lastSync?new Date(SYNC.lastSync).toLocaleString('ja-JP'):'まだ')+(SYNC.dirty?'（未送信の変更あり）':'')}</p>
@@ -548,7 +549,7 @@ function renderEntry(){const f=FM,a=fmAmount(),full=f.mode==='full'||f.editId;co
  const head=`${recent}<div class="seg" style="margin-bottom:6px">${[['expense','支出'],['income','収入']].map(([k,l])=>`<button type="button" class="${f.type===k?'on':''}" data-a="fmType" data-x="${k}">${l}</button>`).join('')}</div>`;
  if(!full){$('eBody').innerHTML=`${head}<div class="amt" data-a="noop"><small>¥</small><span class="amt-v">${Number.isFinite(a)?a.toLocaleString():'—'}</span></div><div class="expr">${/[+\-*/×÷]/.test(f.expr)?E(f.expr):''}</div><div class="cats">${catsHTML()}</div>${quick}${previewHTML()}
   <div class="grid2" style="margin-top:8px;gap:8px"><div class="chips" style="margin:0">${[[K.today(),'今日'],[K.ymd(new Date(Date.now()-864e5)),'昨日']].map(([d,l])=>`<button type="button" class="${f.date===d?'on':''}" data-a="fmDay" data-x="${d}">${l}</button>`).join('')}${f.date!==K.today()&&f.date!==K.ymd(new Date(Date.now()-864e5))?`<button type="button" class="on">${+f.date.slice(5,7)}/${+f.date.slice(8)}</button>`:''}</div><input class="inp" style="padding:7px 10px" placeholder="メモ" list="memoList" value="${E(f.memo)}" data-in="fmMemo" aria-label="メモ"></div>`;
-  $('eBottom').innerHTML=`<div class="keys">${['7','8','9','÷','4','5','6','×','1','2','3','−','00','0','⌫','＋'].map(k=>`<button type="button" class="${/[÷×−＋⌫]/.test(k)?'op':''}" data-k="${k}">${k}</button>`).join('')}<button type="button" class="ok" style="grid-column:span 2;height:48px;grid-row:auto" data-a="save">記録する</button><button type="button" class="op" data-k="C">C</button><button type="button" class="op" data-a="close">閉じる</button></div>`;return}
+  $('eBottom').innerHTML=`<div class="keys">${(ST.settings.keyLayout==='phone'?['1','2','3','÷','4','5','6','×','7','8','9','−','00','0','⌫','＋']:['7','8','9','÷','4','5','6','×','1','2','3','−','00','0','⌫','＋']).map(k=>`<button type="button" class="${/[÷×−＋⌫]/.test(k)?'op':''}" data-k="${k}">${k}</button>`).join('')}<button type="button" class="ok" style="grid-column:span 2;height:48px;grid-row:auto" data-a="save">記録する</button><button type="button" class="op" data-k="C">C</button><button type="button" class="op" data-a="close">閉じる</button></div>`;return}
  $('eBody').innerHTML=`<div class="kick">${f.editId?'取引を編集':'詳しく入力'} <button type="button" class="go" data-a="close">閉じる</button></div>${head}
  <label class="fl">金額（式もOK：1200+800）<input class="inp" id="fAmt" inputmode="text" value="${E(f.expr)}" data-in="fmExpr" placeholder="0"></label><div class="expr" id="fAmtV">${Number.isFinite(a)&&/[+\-*/×÷]/.test(f.expr)?'= '+F(a):''}</div>
  <div class="cats">${catsHTML()}</div>
@@ -659,7 +660,7 @@ const ACT={
  tplDel(id){ST.templates=ST.templates.filter(t=>t.id!==id);commit({silent:true});ACT.tplList()},
  tagEdit(){openPanel(`<div class="kick">臨時支出タグ</div><p class="mini">このタグが付いた支出は、予算の実績や「臨時を除く支出」から外せます。スペース区切りで入力します。</p><input class="inp" id="tagIn" value="${E(ST.specialTags.join(' '))}"><button type="button" class="btn" data-a="tagSave">保存</button>`)},
  tagSave(){ST.specialTags=[...new Set((val('tagIn').match(/#[^\s#\u3000]+/g)||[]))];closePanel(true);commit();toast('保存しました')},
- themeToggle(){ST.settings.theme=ST.settings.theme==='dark'?'light':'dark';applyTheme();commit()},
+ keyLayout(x){ST.settings.keyLayout=x==='phone'?'phone':'calc';commit();renderSet()},themeToggle(){ST.settings.theme=ST.settings.theme==='dark'?'light':'dark';applyTheme();commit()},
  toggleHide:()=>toggleHide(),
  faceMode(x){ST.settings.faceId=x;commit();if(x==='amount'&&!V.hidden)toggleHide()},
  pwChange(){openPanel(`<div class="kick">パスワードを変更</div><label class="fl">今のパスワード<input class="inp" id="pwCur" type="password" autocomplete="current-password"></label><label class="fl">新しいパスワード（8文字以上）<input class="inp" id="pwNew" type="password" autocomplete="new-password"></label><label class="fl">もう一度<input class="inp" id="pwNew2" type="password" autocomplete="new-password"></label><button type="button" class="btn" data-a="pwSave">変更する</button>`)},
